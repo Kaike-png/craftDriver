@@ -74,6 +74,14 @@
   <content_rating type="oars-1.1" />
 
   <releases>
+    <release version="0.5.0" date="2026-12-16">
+      <description>
+        <ul>
+          <li>craftdriver library add &lt;url&gt;: adiciona uma biblioteca do SharePoint pelo terminal, sem abrir a janela — o que faltava para usar o CraftDriver num servidor com --headless. Aceita o endereço do site, da biblioteca, de uma pasta dentro dela ou o que o navegador mostra (…/Forms/AllItems.aspx?id=…), e responde com o caminho local da pasta. Se o site tiver várias bibliotecas, lista as opções para escolher com --library; com mais de uma conta corporativa, escolha com --account; --name define o nome da pasta. Se a pasta da URL não existir na biblioteca, avisa e sugere a de nome parecido (ex.: BackupPfsense × BackUp PFsense). Funciona com o app aberto (entra na hora) ou fechado (vale na próxima abertura).</li>
+          <li>Desligar o PC com o CraftDriver aberto podia impedir a montagem na abertura seguinte ("O ponto de montagem não está vazio"). O sistema desmontava ~/OneDrive e encerrava o app no meio da gravação das cópias offline dos fixados, deixando arquivos pela metade numa pasta que o app não reconhecia. Agora: - o CraftDriver pede ao sistema (logind) para esperar o encerramento antes de desligar ou reiniciar; - as cópias são registradas uma a uma, e uma gravação interrompida é reconhecida e limpa na abertura seguinte; - se ainda houver algo na pasta de montagem que não seja do app, vai para ~/OneDrive (recuperados) e a montagem sobe normalmente, em vez de falhar.</li>
+        </ul>
+      </description>
+    </release>
     <release version="0.4.1" date="2026-11-12">
       <description>
         <ul>

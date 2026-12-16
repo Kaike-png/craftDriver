@@ -6,6 +6,17 @@ acrescentada automaticamente.
 
 ## [Não lançado]
 
+## [0.5.0] - 2026-12-16
+
+### Novidades
+- **`craftdriver library add <url>`: adiciona uma biblioteca do SharePoint pelo terminal**, sem abrir a janela — o que
+  faltava para usar o CraftDriver num servidor com `--headless`. Aceita o endereço do site, da biblioteca, de uma pasta
+  dentro dela ou o que o navegador mostra (`…/Forms/AllItems.aspx?id=…`), e responde com o caminho local da pasta.
+  Se o site tiver várias bibliotecas, lista as opções para escolher com `--library`; com mais de uma conta corporativa,
+  escolha com `--account`; `--name` define o nome da pasta. Se a pasta da URL não existir na biblioteca, avisa e
+  sugere a de nome parecido (ex.: `BackupPfsense` × `BackUp PFsense`). Funciona com o app aberto (entra na hora) ou
+  fechado (vale na próxima abertura).
+
 ### Correções
 - **Desligar o PC com o CraftDriver aberto podia impedir a montagem na abertura seguinte** ("O ponto de montagem não
   está vazio"). O sistema desmontava `~/OneDrive` e encerrava o app no meio da gravação das cópias offline dos
@@ -225,7 +236,8 @@ Configuração e contas são mantidas.
 - Primeira versão: contas pessoais, corporativas e bibliotecas do SharePoint montadas em `~/OneDrive` via FUSE, com
   arquivos sob demanda, fixação ("Sempre manter neste dispositivo"), bandeja e menu do Dolphin.
 
-[Não lançado]: https://github.com/Kaike-png/craftDriver/compare/v0.4.1...HEAD
+[Não lançado]: https://github.com/Kaike-png/craftDriver/compare/v0.5.0...HEAD
+[0.5.0]: https://github.com/Kaike-png/craftDriver/compare/v0.4.1...v0.5.0
 [0.4.1]: https://github.com/Kaike-png/craftDriver/compare/v0.4.0...v0.4.1
 [0.4.0]: https://github.com/Kaike-png/craftDriver/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/Kaike-png/craftDriver/compare/v0.2.0...v0.3.0

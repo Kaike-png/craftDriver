@@ -116,6 +116,7 @@ craftdriver                    # interface (instância única; abre a janela exi
 craftdriver --minimized        # direto na bandeja
 craftdriver --headless         # sem interface (servidor)
 craftdriver login              # adiciona conta pelo terminal
+craftdriver library add <url> [--account <email>] [--library <nome>] [--name <pasta>]   # biblioteca do SharePoint sem a janela
 craftdriver status [arquivos]  # status geral ou de itens
 craftdriver pin   <arquivos>   # sempre manter neste dispositivo
 craftdriver unpin <arquivos>   # liberar espaço (somente online)
