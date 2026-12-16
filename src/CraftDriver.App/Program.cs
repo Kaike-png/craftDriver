@@ -78,6 +78,8 @@ sealed class Program
         }
         if (args.Length > 0 && args[0] == "login")
             return RunLogin(args).GetAwaiter().GetResult();
+        if (args.Length > 0 && args[0] == "library")
+            return LibraryCli.RunAsync(args, Console.Out, Console.Error).GetAwaiter().GetResult();
 
         // instância única: a trava vem antes de tudo — enquanto a 1ª espera o chaveiro (até 60 s) ela já é dona do
         // socket; a 2ª só conversa com ela e nunca apaga o socket nem tenta montar o mesmo ponto
@@ -226,6 +228,9 @@ sealed class Program
               craftdriver --version       mostra a versão
               craftdriver diagnose --tls  confere OpenSSL, certificados raiz e HTTPS (sem conta)
               craftdriver login [--personal|--work]   adiciona conta pelo terminal
+              craftdriver library add <url> [--account <email>] [--library <nome>] [--name <pasta>]
+                                          adiciona uma biblioteca do SharePoint (URL do site, da biblioteca ou de
+                                          uma pasta; serve com o app aberto ou fechado)
               craftdriver update --check  procura versão nova (0 = atualizado, 10 = há versão nova, 1 = erro)
               craftdriver update          atualiza: com o app aberto, pela janela dele; senão, aqui (pede a senha
                                           de administrador para pacotes do sistema)

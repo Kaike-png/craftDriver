@@ -472,21 +472,25 @@ public sealed class AppHost
 
     // ---------- bibliotecas (SharePoint) ----------
 
-    public DriveConfig AddLibrary(string accountId, SiteInfo site, GraphDrive drive, string displayName)
+    public DriveConfig AddLibrary(string accountId, SiteInfo site, GraphDrive drive, string? displayName) =>
+        AddLibraryCore(accountId, site, drive, displayName).Drive;
+
+    /// <summary>Grava e liga a biblioteca; <c>Saved = false</c> se a configuração não pôde ser gravada (vale só nesta execução).</summary>
+    (DriveConfig Drive, bool Added, bool Saved) AddLibraryCore(string accountId, SiteInfo site, GraphDrive drive, string? displayName)
     {
-        var existing = Config.Drives.FirstOrDefault(d => d.DriveId == drive.Id);
-        if (existing != null) return existing;
-        var dc = new DriveConfig
-        {
-            DriveId = drive.Id, AccountId = accountId, DisplayName = UniqueDisplayName(displayName),
-            Kind = "documentLibrary", SiteName = site.DisplayName, WebUrl = drive.WebUrl ?? site.WebUrl,
-        };
-        Config.Drives.Add(dc);
-        TrySaveConfig($"Biblioteca {dc.DisplayName}");
+        var (dc, added) = Config.AddLibrary(accountId, site, drive, displayName);
+        if (!added) return (dc, false, true);
+        var saved = TrySaveConfig($"Biblioteca {dc.DisplayName}");
         Engine.ReloadDrives();
         Activity.Add(ActivityKind.Info, $"Biblioteca adicionada: {dc.DisplayName}");
-        return dc;
+        AccountsChanged?.Invoke();
+        return (dc, true, saved);
     }
+
+    /// <summary>Testes: substitui a consulta ao cache de tokens do MSAL (conta "tem tokens" sem login real).</summary>
+    internal Func<string, Task<bool>>? HasTokensForTests { get; set; }
+
+    Task<bool> HasTokensAsync(string accountId) => HasTokensForTests?.Invoke(accountId) ?? Auth.HasAccountAsync(accountId);
 
     public void RemoveDrive(string driveId, bool save = true)
     {
@@ -596,7 +600,7 @@ public sealed class AppHost
                 if (add?.Account is not { Id.Length: > 0 } acc || string.IsNullOrEmpty(add.DriveId))
                     return new(false, "Pedido add-account inválido");
                 // o login gravou os tokens no cache compartilhado; confere que esta instância os enxerga
-                if (!await Auth.HasAccountAsync(acc.Id))
+                if (!await HasTokensAsync(acc.Id))
                     return new(false, $"A conta {acc.Username} entrou, mas o CraftDriver em execução não encontrou os tokens dela " +
                                       $"({Auth.CacheStorage}). Reinicie o CraftDriver.");
                 var saved = true;
@@ -604,6 +608,23 @@ public sealed class AppHost
                 var connected = $"Conta conectada: {acc.Username} ({(acc.IsPersonal ? "pessoal" : "corporativa/escolar")})";
                 return saved ? new(true, connected)
                     : new(false, connected + $", mas NÃO foi salva na configuração (vale só até fechar o CraftDriver): {Config.LoadWarning ?? "veja o log"}");
+            }
+            case "add-library":
+            {
+                var add = req.Args.Length == 1 ? IpcJson.DeserializeAddLibrary(req.Args[0]) : null;
+                if (add is not { AccountId.Length: > 0, Site.Id.Length: > 0, Drive.Id.Length: > 0 })
+                    return new(false, "Pedido add-library inválido");
+                if (Config.Accounts.FirstOrDefault(a => a.Id == add.AccountId) is not { } acc)
+                    return new(false, "A conta escolhida não está configurada no CraftDriver em execução. Reinicie o CraftDriver.");
+                if (!await HasTokensAsync(acc.Id))
+                    return new(false, $"O CraftDriver em execução não encontrou os tokens da conta {acc.Username} ({Auth.CacheStorage}). " +
+                                      "Rode \"craftdriver login --work\" de novo ou reinicie o CraftDriver.");
+                (DriveConfig? Drive, bool Added, bool Saved) r = default;
+                await RunOnMain(() => r = AddLibraryCore(acc.Id, add.Site, add.Drive, add.DisplayName));
+                if (r.Drive is not { } dc) return new(false, "A biblioteca não foi adicionada (veja o log).");
+                var text = LibraryCli.Describe(dc, r.Added, Config.MountPoint, add.FolderPath ?? "", running: true);
+                return r.Saved ? new(true, text)
+                    : new(false, text + $" Mas NÃO foi salva na configuração (vale só até fechar o CraftDriver): {Config.LoadWarning ?? "veja o log"}");
             }
             case "show":
                 // instância --headless não tem janela (nenhum assinante no evento)
