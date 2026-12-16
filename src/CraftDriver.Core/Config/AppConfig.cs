@@ -300,6 +300,23 @@ public sealed class AppConfig
         return dc;
     }
 
+    /// <summary>
+    /// Biblioteca do SharePoint (janela "Adicionar biblioteca" e <c>craftdriver library add</c>). Já configurada:
+    /// devolve a existente e <c>Added = false</c>, sem mudar nada.
+    /// </summary>
+    public (DriveConfig Drive, bool Added) AddLibrary(string accountId, Graph.SiteInfo site, Graph.GraphDrive drive, string? displayName)
+    {
+        if (Drives.FirstOrDefault(d => d.DriveId == drive.Id) is { } existing) return (existing, false);
+        var name = string.IsNullOrWhiteSpace(displayName) ? $"{site.DisplayName} - {drive.Name}" : displayName.Trim();
+        var dc = new DriveConfig
+        {
+            DriveId = drive.Id, AccountId = accountId, DisplayName = UniqueDisplayName(name),
+            Kind = "documentLibrary", SiteName = site.DisplayName, WebUrl = drive.WebUrl ?? site.WebUrl,
+        };
+        Drives.Add(dc);
+        return (dc, true);
+    }
+
     public string UniqueDisplayName(string wanted)
     {
         wanted = wanted.Replace('/', '-').Trim();

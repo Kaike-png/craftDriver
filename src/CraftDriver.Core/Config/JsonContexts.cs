@@ -15,6 +15,7 @@ internal sealed partial class ConfigJsonContext : JsonSerializerContext;
 [JsonSerializable(typeof(IpcRequest))]
 [JsonSerializable(typeof(IpcResponse))]
 [JsonSerializable(typeof(AddAccountRequest))]
+[JsonSerializable(typeof(AddLibraryRequest))]
 internal sealed partial class IpcJsonContext : JsonSerializerContext;
 
 /// <summary>Release do GitHub (verificação de atualizações); só leitura.</summary>

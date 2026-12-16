@@ -18,6 +18,15 @@ public sealed record IpcResponse(bool Ok, string Text, string[]? Links = null);
 /// </summary>
 public sealed record AddAccountRequest(CraftDriver.Core.Config.AccountConfig Account, string DriveId, string? DriveWebUrl);
 
+/// <summary>
+/// Biblioteca do SharePoint escolhida pelo <c>craftdriver library add</c> (comando "add-library"). A instância em
+/// execução, dona do config.json, grava e liga a drive.
+/// </summary>
+/// <param name="DisplayName">Nome da pasta pedido (--name); null = "Site - Biblioteca".</param>
+/// <param name="FolderPath">Pasta dentro da biblioteca indicada na URL ("" = raiz), só para mostrar o caminho local.</param>
+public sealed record AddLibraryRequest(string AccountId, CraftDriver.Core.Graph.SiteInfo Site, CraftDriver.Core.Graph.GraphDrive Drive,
+    string? DisplayName, string FolderPath);
+
 /// <summary>JSON das mensagens do IPC (uma linha por mensagem).</summary>
 public static class IpcJson
 {
@@ -28,6 +37,14 @@ public static class IpcJson
     public static IpcRequest? DeserializeRequest(string s) => JsonSerializer.Deserialize(s, Ctx.IpcRequest);
     public static IpcResponse? DeserializeResponse(string s) => JsonSerializer.Deserialize(s, Ctx.IpcResponse);
     public static AddAccountRequest? DeserializeAddAccount(string s) => JsonSerializer.Deserialize(s, Ctx.AddAccountRequest);
+    public static string Serialize(AddLibraryRequest r) => JsonSerializer.Serialize(r, Ctx.AddLibraryRequest);
+
+    /// <summary>Null se o JSON é inválido ou faltam campos (nunca lança).</summary>
+    public static AddLibraryRequest? DeserializeAddLibrary(string s)
+    {
+        try { return JsonSerializer.Deserialize(s, Ctx.AddLibraryRequest); }
+        catch (JsonException) { return null; }
+    }
 }
 
 /// <summary>Servidor de comandos via socket Unix (uma linha JSON por requisição).</summary>
